@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Slides & Social — RedCrab Entertainment Admin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+
+<div id="adminShell"></div>
+
+<script src="assets/js/admin-core.js"></script>
+<script>
+ehRequireAuth();
+ehRenderShell('slides', 'Slides & Social');
+
+const content = document.getElementById('adminContent');
+content.innerHTML = `
+  <div class="admin-panel-row">
+    <div class="admin-card">
+      <h2 class="admin-section-title">Add a new homepage slide</h2>
+      <form id="slideForm">
+        <div class="admin-field">
+          <label for="slideTitle">Slide title / headline</label>
+          <input type="text" id="slideTitle" placeholder="e.g. Zeenat: Rise of the Phoenix — First Look" required>
+        </div>
+
+        <div class="admin-field">
+          <label>Slide photo</label>
+          <div class="admin-dropzone" id="dropzone">
+            <input type="file" id="slideImageInput" accept="image/*">
+            <span id="dropzoneText">Click or drag an image here to upload</span>
+            <img id="dropzonePreview" class="admin-dropzone-preview" style="display:none;">
+          </div>
+        </div>
+
+        <div class="admin-form-grid">
+          <div class="admin-field">
+            <label for="slideInstaId">Instagram post ID</label>
+            <input type="text" id="slideInstaId" placeholder="e.g. Cz1eXaMpLe1">
+            <span class="hint">Links to instagram.com/p/&lt;id&gt; in the widget</span>
+          </div>
+          <div class="admin-field">
+            <label for="slideFbId">Facebook post ID</label>
+            <input type="text" id="slideFbId" placeholder="e.g. fb.post.1001">
+            <span class="hint">Links to facebook.com/&lt;id&gt; in the widget</span>
+          </div>
+        </div>
+
+        <button type="submit" class="admin-btn admin-btn-primary">Publish Slide</button>
+      </form>
+    </div>
+
+    <div class="admin-card">
+      <h2 class="admin-section-title">Connected social IDs</h2>
+      <p style="font-size:0.85rem; color:var(--color-text-soft); margin-top:-6px;">Used across the Instagram &amp; Facebook widgets on the homepage.</p>
+      <div class="admin-field">
+        <label>Instagram account ID</label>
+        <input type="text" id="globalInstaId" readonly>
+      </div>
+      <div class="admin-field">
+        <label>Facebook page ID</label>
+        <input type="text" id="globalFbId" readonly>
+      </div>
+      <a href="settings.html" class="admin-btn admin-btn-ghost admin-btn-sm">Edit in Settings →</a>
+    </div>
+  </div>
+
+  <div class="admin-card" style="margin-top:20px;">
+    <h2 class="admin-section-title">All slides</h2>
+    <div class="admin-slide-grid" id="slideGrid"></div>
+  </div>
+`;
+
+document.getElementById('globalInstaId').value = '@' + ehLoad().social.instagramId;
+document.getElementById('globalFbId').value = ehLoad().social.facebookId;
+
+let uploadedImage = null;
+const dropzone = document.getElementById('dropzone');
+const fileInput = document.getElementById('slideImageInput');
+const preview = document.getElementById('dropzonePreview');
+const dzText = document.getElementById('dropzoneText');
+
+fileInput.addEventListener('change', handleFile);
+dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
+dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+dropzone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropzone.classList.remove('dragover');
+  if (e.dataTransfer.files.length) {
+    fileInput.files = e.dataTransfer.files;
+    handleFile();
+  }
+});
+
+function handleFile() {
+  const file = fileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    uploadedImage = reader.result;
+    preview.src = uploadedImage;
+    preview.style.display = 'block';
+    dzText.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('slideForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const title = document.getElementById('slideTitle').value.trim();
+  const instaId = document.getElementById('slideInstaId').value.trim() || 'demoPost';
+  const fbId = document.getElementById('slideFbId').value.trim() || 'demoPost';
+
+  if (!uploadedImage) {
+    ehToast('Please choose a photo for this slide.');
+    return;
+  }
+
+  const data = ehLoad();
+  data.slides.push({
+    id: 's' + Date.now(),
+    title,
+    image: uploadedImage,
+    instagramPostId: instaId,
+    facebookPostId: fbId,
+    createdAt: new Date().toISOString()
+  });
+  ehSave(data);
+  ehLog(`Added new slide "${title}"`);
+  ehToast('Slide published.');
+  renderSlides();
+  this.reset();
+  uploadedImage = null;
+  preview.style.display = 'none';
+  dzText.style.display = 'block';
+});
+
+function renderSlides() {
+  const data = ehLoad();
+  const grid = document.getElementById('slideGrid');
+  grid.innerHTML = '';
+  if (data.slides.length === 0) {
+    grid.innerHTML = `<div class="admin-empty"><div class="admin-empty-icon">🖼️</div>No slides yet — add one above.</div>`;
+    return;
+  }
+  data.slides.slice().reverse().forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'admin-card admin-slide-card';
+    card.innerHTML = `
+      <img src="${s.image}" alt="${s.title}">
+      <div class="admin-slide-body">
+        <p class="admin-slide-title">${s.title}</p>
+        <div class="admin-slide-links">
+          <a class="admin-badge ig" href="https://instagram.com/p/${s.instagramPostId}" target="_blank" rel="noopener">📸 Instagram ↗</a>
+          <a class="admin-badge fb" href="https://facebook.com/${s.facebookPostId}" target="_blank" rel="noopener">👍 Facebook ↗</a>
+        </div>
+        <div class="admin-slide-actions">
+          <button class="admin-btn admin-btn-danger admin-btn-sm" onclick="deleteSlide('${s.id}')">Delete</button>
+        </div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+function deleteSlide(id) {
+  if (!confirm('Remove this slide?')) return;
+  const data = ehLoad();
+  const removed = data.slides.find(s => s.id === id);
+  data.slides = data.slides.filter(s => s.id !== id);
+  ehSave(data);
+  if (removed) ehLog(`Deleted slide "${removed.title}"`);
+  renderSlides();
+  ehToast('Slide removed.');
+}
+
+function ehToast(msg) {
+  let toast = document.querySelector('.admin-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'admin-toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2400);
+}
+
+renderSlides();
+</script>
+</body>
+</html>

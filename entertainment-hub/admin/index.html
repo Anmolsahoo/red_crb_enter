@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — RedCrab Entertainment Admin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+
+<div id="adminShell"></div>
+
+<script src="assets/js/admin-core.js"></script>
+<script>
+ehRequireAuth();
+ehRenderShell('dashboard', 'Dashboard');
+
+const data = ehLoad();
+const a = data.analytics;
+const content = document.getElementById('adminContent');
+
+const totalSlides = data.slides.length;
+const visitorsToday = a.visitors[a.visitors.length - 1].count;
+const visitorsYesterday = a.visitors[a.visitors.length - 2].count;
+const visitorDelta = (((visitorsToday - visitorsYesterday) / visitorsYesterday) * 100).toFixed(1);
+
+content.innerHTML = `
+  <div class="admin-stat-grid">
+    <div class="admin-card admin-stat-card">
+      <div class="admin-stat-top">
+        <span class="admin-stat-icon" style="background:var(--color-info-bg);">👁️</span>
+        <span class="admin-stat-delta ${visitorDelta >= 0 ? 'up' : 'down'}">${visitorDelta >= 0 ? '▲' : '▼'} ${Math.abs(visitorDelta)}%</span>
+      </div>
+      <div class="admin-stat-value">${ehFormatNumber(visitorsToday)}</div>
+      <div class="admin-stat-label">Website visitors today</div>
+    </div>
+
+    <div class="admin-card admin-stat-card">
+      <div class="admin-stat-top">
+        <span class="admin-stat-icon" style="background:#fce7f3;">📸</span>
+      </div>
+      <div class="admin-stat-value">${ehFormatNumber(a.instagramFollowers)}</div>
+      <div class="admin-stat-label">Instagram followers</div>
+    </div>
+
+    <div class="admin-card admin-stat-card">
+      <div class="admin-stat-top">
+        <span class="admin-stat-icon" style="background:#dbeafe;">👍</span>
+      </div>
+      <div class="admin-stat-value">${ehFormatNumber(a.facebookFollowers)}</div>
+      <div class="admin-stat-label">Facebook followers</div>
+    </div>
+
+    <div class="admin-card admin-stat-card">
+      <div class="admin-stat-top">
+        <span class="admin-stat-icon" style="background:#fee2e2;">▶️</span>
+      </div>
+      <div class="admin-stat-value">${ehFormatNumber(a.youtubeSubscribers)}</div>
+      <div class="admin-stat-label">YouTube subscribers</div>
+    </div>
+
+    <div class="admin-card admin-stat-card">
+      <div class="admin-stat-top">
+        <span class="admin-stat-icon" style="background:#fef3c7;">🖼️</span>
+      </div>
+      <div class="admin-stat-value">${totalSlides}</div>
+      <div class="admin-stat-label">Homepage slides live</div>
+    </div>
+  </div>
+
+  <div class="admin-panel-row">
+    <div class="admin-card">
+      <h2 class="admin-section-title">Website visitors — last 14 days</h2>
+      <div class="admin-chart-wrap"><div class="admin-bar-chart" id="visitorChart"></div></div>
+    </div>
+
+    <div class="admin-card">
+      <h2 class="admin-section-title">Recent activity</h2>
+      <ul id="activityList" style="display:flex; flex-direction:column; gap:12px;"></ul>
+    </div>
+  </div>
+
+  <div class="admin-card" style="margin-top:20px;">
+    <h2 class="admin-section-title">Current homepage slides</h2>
+    <div class="admin-slide-grid" id="dashSlideGrid"></div>
+  </div>
+`;
+
+// Bar chart
+const max = Math.max(...a.visitors.map(v => v.count));
+const chart = document.getElementById('visitorChart');
+a.visitors.forEach(v => {
+  const bar = document.createElement('div');
+  bar.className = 'admin-bar';
+  const h = Math.round((v.count / max) * 160);
+  const label = new Date(v.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  bar.innerHTML = `<div class="admin-bar-fill" style="height:${h}px;" title="${v.count} visitors on ${label}"></div><span class="admin-bar-label">${label}</span>`;
+  chart.appendChild(bar);
+});
+
+// Activity list
+const activityList = document.getElementById('activityList');
+data.activityLog.slice(0, 6).forEach(item => {
+  const li = document.createElement('li');
+  li.style = 'display:flex; justify-content:space-between; gap:10px; font-size:0.85rem; border-bottom:1px solid var(--color-border); padding-bottom:10px;';
+  li.innerHTML = `<span>${item.action}</span><span style="color:var(--color-text-soft); white-space:nowrap;">${ehTimeAgo(item.time)}</span>`;
+  activityList.appendChild(li);
+});
+
+// Slide preview grid (read-only, links to full manager)
+const dashGrid = document.getElementById('dashSlideGrid');
+if (data.slides.length === 0) {
+  dashGrid.innerHTML = `<div class="admin-empty">No slides yet. <a href="slides.html" style="color:var(--color-primary); font-weight:600;">Add your first slide →</a></div>`;
+} else {
+  data.slides.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'admin-card admin-slide-card';
+    card.innerHTML = `
+      <img src="${s.image}" alt="${s.title}">
+      <div class="admin-slide-body">
+        <p class="admin-slide-title">${s.title}</p>
+        <div class="admin-slide-links">
+          <a class="admin-badge ig" href="https://instagram.com/p/${s.instagramPostId}" target="_blank" rel="noopener">Instagram ↗</a>
+          <a class="admin-badge fb" href="https://facebook.com/${s.facebookPostId}" target="_blank" rel="noopener">Facebook ↗</a>
+        </div>
+      </div>`;
+    dashGrid.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>

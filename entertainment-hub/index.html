@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RedCrab Entertainment — Latest Entertainment News, Movies, OTT, Celebrities &amp; Viral Stories</title>
+<meta name="description" content="RedCrab Entertainment brings you the latest entertainment news, movie updates, OTT releases, celebrity stories, TV shows, music and viral trends — all in one place.">
+<meta name="keywords" content="entertainment news, movies, OTT, celebrity news, TV shows, music, trailers, reviews">
+<meta name="author" content="RedCrab Entertainment">
+<meta name="theme-color" content="#E50914">
+
+<!-- Open Graph -->
+<meta property="og:title" content="RedCrab Entertainment — Latest Entertainment News">
+<meta property="og:description" content="Movies, OTT, Celebrities &amp; Viral Stories — updated every hour.">
+<meta property="og:type" content="website">
+
+<!-- Preconnect for performance -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- Favicon -->
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     SKIP LINK — ACCESSIBILITY
+=============================================================== -->
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- ============================================================
+     READING PROGRESS BAR
+=============================================================== -->
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+<!-- ============================================================
+     HEADER
+=============================================================== -->
+<header class="site-header" id="siteHeader">
+
+  <!-- Breaking News Ticker -->
+  <div class="ticker-bar">
+    <div class="ticker-inner">
+      <span class="ticker-badge">🔴 Breaking</span>
+      <div class="ticker-track" id="tickerTrack" aria-live="polite">
+        <!-- injected by JS -->
+      </div>
+      <span class="ticker-date" id="currentDate"></span>
+    </div>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <div class="topbar container">
+    <div class="topbar-social" aria-label="Social media links">
+      <a href="#" aria-label="Facebook" class="social-ico">f</a>
+      <a href="#" aria-label="Twitter / X" class="social-ico">x</a>
+      <a href="#" aria-label="Instagram" class="social-ico">ig</a>
+      <a href="#" aria-label="YouTube" class="social-ico">yt</a>
+    </div>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" aria-pressed="false">
+        <span class="theme-icon sun">☀️</span>
+        <span class="theme-icon moon">🌙</span>
+      </button>
+      <a href="#newsletter" class="btn btn-primary btn-sm">Subscribe</a>
+    </div>
+  </div>
+
+  <!-- Main Nav -->
+  <div class="main-nav container">
+    <a href="index.html" class="logo" aria-label="RedCrab Entertainment — Home">
+      <span class="logo-mark">RE</span>
+      <span class="logo-text">RedCrab<span class="accent">Entertainment</span></span>
+    </a>
+
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary navigation">
+      <ul>
+        <li><a href="index.html" class="active">Home</a></li>
+        <li><a href="awards.html">Awards</a></li>
+        <li><a href="interviews.html">Interviews</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-search">
+      <button class="search-trigger" id="searchTrigger" aria-label="Open search" aria-expanded="false">🔍</button>
+    </div>
+  </div>
+
+  <!-- Expandable Search Panel -->
+  <div class="search-panel" id="searchPanel" role="search">
+    <div class="container search-panel-inner">
+      <input type="search" id="searchInput" placeholder="Search movies, celebrities, OTT shows…" aria-label="Search RedCrab Entertainment">
+      <button id="searchClose" aria-label="Close search">✕</button>
+      <div class="search-suggestions" id="searchSuggestions" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+
+  <!-- ============================================================
+       LIVE TV + FEATURED STORY SLIDER
+  =============================================================== -->
+  <section class="live-hero" id="liveHero" aria-label="Live news broadcast and featured stories">
+    <div class="container live-hero-grid">
+
+      <!-- Live YouTube News Channel -->
+      <div class="live-player-card">
+        <div class="live-player-head">
+          <span class="live-badge">● Live</span>
+          <div class="channel-tabs" id="channelTabs" role="tablist" aria-label="Choose live news channel"></div>
+          <span class="viewer-count" id="viewerCount">👁 — watching</span>
+        </div>
+
+        <div class="live-player-frame">
+          <iframe id="liveIframe"
+                  title="Live news broadcast"
+                  src=""
+                  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+                  allowfullscreen
+                  loading="lazy"></iframe>
+        </div>
+
+        <div class="live-player-controls">
+          <button id="livePrevChannel" aria-label="Previous channel">‹ Prev</button>
+          <span class="live-now-label" id="liveNowLabel">NDTV 24x7</span>
+          <button id="liveMuteToggle" aria-pressed="true">🔇 Unmute</button>
+          <button id="liveNextChannel" aria-label="Next channel">Next ›</button>
+        </div>
+      </div>
+
+      <!-- Featured Story Slider (auto sliding, manual controls, trending badge, etc.) -->
+      <div class="hero-slider" id="heroSlider" aria-label="Featured stories">
+        <div class="hero-track" id="heroTrack"><!-- slides injected by JS --></div>
+
+        <button class="hero-nav prev" id="heroPrev" aria-label="Previous story">‹</button>
+        <button class="hero-nav next" id="heroNext" aria-label="Next story">›</button>
+
+        <div class="hero-dots" id="heroDots" role="tablist" aria-label="Slide selector"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================
+       CLIENTS / PARTNERS
+  =============================================================== -->
+  <!-- <section class="section container" id="clients" aria-labelledby="clientsHeading">
+    <div class="section-head">
+      <h2 id="clientsHeading"><span class="section-eyebrow">Trusted By</span>Our Clients &amp; Partners</h2>
+    </div>
+    <div class="clients-marquee" aria-label="Client and partner logos">
+      <div class="clients-track" id="clientsTrack"> </div>
+    </div>
+  </section> -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+        <h2 class="counter" data-target="500">0</h2>
+        <p>Events Covered</p>
+    </div>
+
+    <div class="stat-card">
+        <h2 class="counter" data-target="250">0</h2>
+        <p>Happy Clients</p>
+    </div>
+
+    <div class="stat-card">
+        <h2 class="counter" data-target="120">0</h2>
+        <p>Awards</p>
+    </div>
+
+    <div class="stat-card">
+        <h2 class="counter" data-target="350">0</h2>
+        <p>Videos Published</p>
+    </div>
+
+</div>
+
+  <div class="container layout-grid">
+
+    <div class="main-col">
+
+      <!-- ============================================================
+           TRENDING NEWS
+      =============================================================== -->
+      <!-- <section class="section" id="trending" aria-labelledby="trendingHeading">
+        <div class="section-head">
+          <h2 id="trendingHeading"><span class="section-eyebrow">Right Now</span>Trending News</h2>
+          <a href="#" class="see-all">See all →</a>
+        </div>
+        <div class="grid trending-grid" id="trendingGrid">
+           skeletons then cards injected  
+        </div>
+      </section> -->
+
+      <!-- ============================================================
+           MOVIES
+      =============================================================== -->
+      <!-- <section class="section" id="movies" aria-labelledby="moviesHeading">
+        <div class="section-head">
+          <h2 id="moviesHeading"><span class="section-eyebrow">On Screen</span>Movies</h2>
+          <div class="tabs" id="movieTabs" role="tablist">
+            <button class="tab active" data-tab="latest" role="tab" aria-selected="true">Latest</button>
+            <button class="tab" data-tab="upcoming" role="tab" aria-selected="false">Upcoming</button>
+            <button class="tab" data-tab="boxoffice" role="tab" aria-selected="false">Box Office</button>
+          </div>
+        </div>
+        <div class="grid movie-grid" id="movieGrid"></div>
+      </section> -->
+
+      <!-- ============================================================
+           OTT SECTION
+      =============================================================== -->
+      <!-- <section class="section" id="ott" aria-labelledby="ottHeading">
+        <div class="section-head">
+          <h2 id="ottHeading"><span class="section-eyebrow">Stream Now</span>OTT Releases</h2>
+        </div>
+        <div class="platform-chips" id="platformChips"></div>
+        <div class="grid ott-grid" id="ottGrid"></div>
+      </section> -->
+
+      <!-- ============================================================
+           LATEST NEWS (infinite grid)
+      =============================================================== -->
+      <!-- <section class="section" id="latest" aria-labelledby="latestHeading">
+        <div class="section-head">
+          <h2 id="latestHeading"><span class="section-eyebrow">Fresh Off The Press</span>Latest News</h2>
+          <select id="categoryFilter" class="category-filter" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+          </select>
+        </div>
+        <div class="grid latest-grid" id="latestGrid"></div>
+        <div class="load-more-wrap">
+          <button class="btn btn-outline" id="loadMoreBtn">Load More Stories</button>
+          <div class="spinner" id="loadSpinner" hidden></div>
+        </div>
+      </section> -->
+
+      <!-- ============================================================
+           CELEBRITY SECTION
+      =============================================================== -->
+      <!-- <section class="section" id="celebrity" aria-labelledby="celebHeading">
+        <div class="section-head">
+          <h2 id="celebHeading"><span class="section-eyebrow">Star Power</span>Celebrity Buzz</h2>
+        </div>
+        <div class="grid celeb-grid" id="celebGrid"></div>
+      </section> -->
+
+      <!-- ============================================================
+           GOVERNMENT EVENTS
+      =============================================================== -->
+      <!-- <section class="section" id="govEvents" aria-labelledby="govEventsHeading">
+        <div class="section-head">
+          <h2 id="govEventsHeading"><span class="section-eyebrow">Official</span>Government Events</h2>
+        </div>
+        <div class="grid event-grid" id="govEventsGrid"></div>
+      </section> -->
+
+      <!-- ============================================================
+           ENTERTAINMENT EVENTS
+      =============================================================== -->
+      <!-- <section class="section" id="entEvents" aria-labelledby="entEventsHeading">
+        <div class="section-head">
+          <h2 id="entEventsHeading"><span class="section-eyebrow">On The Calendar</span>Entertainment Events</h2>
+        </div>
+        <div class="grid event-grid" id="entEventsGrid"></div>
+      </section> -->
+
+       
+
+      <!-- ============================================================
+           PHOTO GALLERY
+      =============================================================== -->
+      <section class="section" id="gallery" aria-labelledby="galleryHeading">
+        <div class="section-head">
+          <h2 id="galleryHeading"><span class="section-eyebrow">Snapshots</span>Photo Gallery</h2>
+        </div>
+        <div class="masonry" id="galleryGrid"></div>
+      </section>
+
+       
+
+      <!-- ============================================================
+           VIDEO GALLERY — Trailers & Videos (click to watch in popup)
+      =============================================================== -->
+      <section class="section" id="videos" aria-labelledby="videoHeading">
+        <div class="section-head">
+          <h2 id="videoHeading"><span class="section-eyebrow">Watch</span>    Video Gallery</h2>
+        </div>
+        <div class="grid video-grid" id="videoGrid"></div>
+      </section>
+
+      <!-- ============================================================
+           OFFICIAL YOUTUBE VIDEOS
+      =============================================================== -->
+      <section class="section" id="officialYoutube" aria-labelledby="officialYoutubeHeading">
+        <div class="section-head">
+          <h2 id="officialYoutubeHeading"><span class="section-eyebrow">Straight From The Channel</span>Official YouTube Videos</h2>
+        </div>
+        <div class="grid video-grid" id="officialYoutubeGrid"></div>
+      </section>
+      <!-- ============================================================
+           LIVE UPDATES
+      =============================================================== -->
+      <section class="section" id="live" aria-labelledby="liveHeading">
+        <div class="section-head">
+          <h2 id="liveHeading"><span class="live-badge">● Live</span>Live Updates</h2>
+          <span class="live-refresh" id="liveRefresh">Auto-refreshing…</span>
+        </div>
+        <ol class="timeline" id="liveTimeline"></ol>
+      </section>
+      <!-- ============================================================
+           NEWSLETTER CTA
+      =============================================================== -->
+      <section class="newsletter" id="newsletter" aria-labelledby="newsletterHeading">
+        <div class="newsletter-inner">
+          <h2 id="newsletterHeading">Never miss a story</h2>
+          <p>Get the day's biggest entertainment headlines in your inbox, every morning.</p>
+          <form class="newsletter-form" id="newsletterForm" novalidate>
+            <label for="newsletterEmail" class="sr-only">Email address</label>
+            <input type="email" id="newsletterEmail" placeholder="you@example.com" required>
+            <button type="submit" class="btn btn-primary">Subscribe</button>
+          </form>
+          <p class="newsletter-msg" id="newsletterMsg" aria-live="polite"></p>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ============================================================
+         SIDEBAR
+    =============================================================== -->
+    <aside class="sidebar" aria-label="Sidebar">
+
+      <div class="widget widget-blogs">
+        <h3>Recent Blogs</h3>
+        <div class="widget-tabs" id="blogsTabs">
+          <button class="wtab active" data-btab="latest">Latest</button>
+          <button class="wtab" data-btab="trending">Trending</button>
+        </div>
+        <ol class="popular-list" id="blogsList"></ol>
+      </div>
+
+      <div class="widget widget-shorts">
+        <h3>Recent Shorts</h3>
+        <div class="shorts-row" id="shortsRow"></div>
+      </div>
+
+      <!-- <div class="widget widget-ad" aria-label="Advertisement">
+        <span class="ad-label">Advertisement</span>
+        <div class="ad-slot">300 × 250 Ad Space</div>
+      </div> -->
+
+      <div class="widget widget-instagram">
+        <h3>Instagram</h3>
+        <div class="insta-grid" id="instaGrid"></div>
+      </div>
+
+      <div class="widget widget-twitter">
+        <h3>From X</h3>
+        <div class="tweet-placeholder">
+          <p>“The most-watched trailer of the year just dropped 20M views in 24 hours.” — @EHubNews</p>
+          <span class="tweet-time">2h ago</span>
+        </div>
+      </div>
+
+      <div class="widget widget-weather">
+        <h3>Weather</h3>
+        <div class="weather-placeholder">
+          <span class="weather-icon">⛅</span>
+          <span class="weather-temp">29°C</span>
+          <span class="weather-city">Mumbai</span>
+        </div>
+      </div>
+
+    </aside>
+  </div>
+
+  <!-- ============================================================
+       FAQ ACCORDION
+  =============================================================== -->
+  <section class="section container" id="faq" aria-labelledby="faqHeading">
+    <div class="section-head">
+      <h2 id="faqHeading"><span class="section-eyebrow"></span>FAQ</h2>
+    </div>
+    <div class="accordion" id="accordion">
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">How often is RedCrab Entertainment updated?<span class="accordion-icon">+</span></button>
+        <div class="accordion-panel"><p>Our newsroom publishes fresh stories around the clock, with breaking news pushed to the ticker within minutes.</p></div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Can I get personalised news alerts?<span class="accordion-icon">+</span></button>
+        <div class="accordion-panel"><p>Yes — subscribe to our newsletter or enable browser notifications to get alerts for your favourite categories.</p></div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">Do you cover regional cinema?<span class="accordion-icon">+</span></button>
+        <div class="accordion-panel"><p>Absolutely. Alongside Bollywood and Hollywood, we track Tollywood, Kollywood, Sandalwood and Mollywood releases.</p></div>
+      </div>
+      <div class="accordion-item">
+        <button class="accordion-trigger" aria-expanded="false">How do I advertise on RedCrab Entertainment?<span class="accordion-icon">+</span></button>
+        <div class="accordion-panel"><p>Visit our Advertise page in the footer to see our media kit and current ad packages.</p></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============================================================
+     FOOTER
+=============================================================== -->
+<footer class="site-footer">
+  <div class="footer-top container">
+    <div class="footer-col footer-brand">
+      <a href="index.html" class="logo footer-logo">
+        <span class="logo-mark">RE</span>
+        <span class="logo-text">RedCrab<span class="accent">Entertainment</span></span>
+      </a>
+      <p>Your daily dose of movies, OTT, celebrity stories and everything trending in entertainment.</p>
+      <div class="footer-social">
+        <a href="#" aria-label="Facebook">f</a>
+        <a href="#" aria-label="Twitter / X">x</a>
+        <a href="#" aria-label="Instagram">ig</a>
+        <a href="#" aria-label="YouTube">yt</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Disclaimer</a></li>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Advertise</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <ul id="footerCategories"></ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="awards.html">Awards</a></li>
+        <li><a href="interviews.html">Interviews</a></li>
+        <li><a href="#gallery">Photo Gallery</a></li>
+        <li><a href="contact.html">Contact</a></li>
+        <li><a href="#newsletter">Newsletter</a></li>
+        <li><a href="admin/login.html">Admin Panel</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom container">
+    <p>© <span id="footerYear"></span> RedCrab Entertainment. All rights reserved.</p>
+    <p class="footer-fine">Made with care for entertainment fans everywhere.</p>
+  </div>
+</footer>
+
+<!-- ============================================================
+     BACK TO TOP
+=============================================================== -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+<!-- ============================================================
+     TOAST CONTAINER
+=============================================================== -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<!-- ============================================================
+     LIGHTBOX
+=============================================================== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true">
+  <button class="lightbox-close" id="lightboxClose" aria-label="Close gallery">✕</button>
+  <button class="lightbox-nav prev" id="lightboxPrev" aria-label="Previous image">‹</button>
+  <img src="" alt="" id="lightboxImg">
+  <button class="lightbox-nav next" id="lightboxNext" aria-label="Next image">›</button>
+</div>
+
+<script src="assets/js/script.js" defer>
+  
+</script>
+</body>
+</html>

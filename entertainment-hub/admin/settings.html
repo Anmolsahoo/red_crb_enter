@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings — RedCrab Entertainment Admin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+
+<div id="adminShell"></div>
+
+<script src="assets/js/admin-core.js"></script>
+<script>
+ehRequireAuth();
+ehRenderShell('settings', 'Settings');
+
+const data = ehLoad();
+const content = document.getElementById('adminContent');
+
+content.innerHTML = `
+  <div class="admin-panel-row">
+    <div>
+      <div class="admin-card admin-settings-section">
+        <h2 class="admin-section-title">Account details</h2>
+        <form id="accountForm">
+          <div class="admin-form-grid">
+            <div class="admin-field">
+              <label for="setUsername">Username</label>
+              <input type="text" id="setUsername" value="${data.auth.username}" required>
+            </div>
+            <div class="admin-field">
+              <label for="setEmail">Email address</label>
+              <input type="email" id="setEmail" value="${data.auth.email}" required>
+            </div>
+          </div>
+          <button type="submit" class="admin-btn admin-btn-primary">Save Account Details</button>
+        </form>
+      </div>
+
+      <div class="admin-card admin-settings-section">
+        <h2 class="admin-section-title">Change password</h2>
+        <form id="passwordForm">
+          <div class="admin-form-grid">
+            <div class="admin-field">
+              <label for="curPassword">Current password</label>
+              <input type="password" id="curPassword" required>
+            </div>
+            <div></div>
+            <div class="admin-field">
+              <label for="newPassword">New password</label>
+              <input type="password" id="newPassword" required minlength="6">
+            </div>
+            <div class="admin-field">
+              <label for="confirmPassword">Confirm new password</label>
+              <input type="password" id="confirmPassword" required minlength="6">
+            </div>
+          </div>
+          <div class="admin-login-error" id="pwError" style="display:none;"></div>
+          <button type="submit" class="admin-btn admin-btn-primary">Update Password</button>
+        </form>
+      </div>
+
+      <div class="admin-card admin-settings-section">
+        <h2 class="admin-section-title">Connected social account IDs</h2>
+        <p style="font-size:0.82rem; color:var(--color-text-soft); margin-top:-6px;">These IDs power the Analytics page and the social links shown on Slides.</p>
+        <form id="socialForm">
+          <div class="admin-form-grid">
+            <div class="admin-field">
+              <label for="setInstaId">Instagram account ID</label>
+              <input type="text" id="setInstaId" value="${data.social.instagramId}">
+            </div>
+            <div class="admin-field">
+              <label for="setFbId">Facebook page ID</label>
+              <input type="text" id="setFbId" value="${data.social.facebookId}">
+            </div>
+            <div class="admin-field">
+              <label for="setYtId">YouTube channel ID</label>
+              <input type="text" id="setYtId" value="${data.social.youtubeChannelId}">
+            </div>
+          </div>
+          <button type="submit" class="admin-btn admin-btn-primary">Save Social IDs</button>
+        </form>
+      </div>
+    </div>
+
+    <div>
+      <div class="admin-card">
+        <h2 class="admin-section-title">Demo data</h2>
+        <p style="font-size:0.82rem; color:var(--color-text-soft);">Everything in this admin panel — slides, analytics, account info — lives in your browser's local storage. No data leaves your device.</p>
+        <button class="admin-btn admin-btn-danger admin-btn-sm" id="resetBtn">Reset All Demo Data</button>
+      </div>
+    </div>
+  </div>
+`;
+
+document.getElementById('accountForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const d = ehLoad();
+  d.auth.username = document.getElementById('setUsername').value.trim();
+  d.auth.email = document.getElementById('setEmail').value.trim();
+  ehSave(d);
+  ehLog('Updated account details');
+  ehToast('Account details saved.');
+});
+
+document.getElementById('passwordForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const d = ehLoad();
+  const cur = document.getElementById('curPassword').value;
+  const next = document.getElementById('newPassword').value;
+  const confirm = document.getElementById('confirmPassword').value;
+  const err = document.getElementById('pwError');
+
+  if (cur !== d.auth.password) {
+    err.textContent = 'Current password is incorrect.';
+    err.style.display = 'block';
+    return;
+  }
+  if (next !== confirm) {
+    err.textContent = 'New password and confirmation do not match.';
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  d.auth.password = next;
+  ehSave(d);
+  ehLog('Changed account password');
+  this.reset();
+  ehToast('Password updated.');
+});
+
+document.getElementById('socialForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const d = ehLoad();
+  d.social.instagramId = document.getElementById('setInstaId').value.trim();
+  d.social.facebookId = document.getElementById('setFbId').value.trim();
+  d.social.youtubeChannelId = document.getElementById('setYtId').value.trim();
+  ehSave(d);
+  ehLog('Updated connected social IDs');
+  ehToast('Social IDs saved.');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if (!confirm('Reset all demo data back to defaults? This cannot be undone.')) return;
+  ehResetDemoData();
+  location.reload();
+});
+
+function ehToast(msg) {
+  let toast = document.querySelector('.admin-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'admin-toast';
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2400);
+}
+</script>
+</body>
+</html>

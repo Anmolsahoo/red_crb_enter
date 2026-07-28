@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interviews | RedCrab Entertainment</title>
+<meta name="description" content="Watch exclusive interviews with cast, crew and creators — brought to you by RedCrab Entertainment.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  .interviews-wrap { max-width: var(--container-w); margin: 0 auto; padding: 48px 24px 80px; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+<header class="site-header" id="siteHeader">
+  <div class="ticker-bar">
+    <div class="ticker-inner">
+      <span class="ticker-badge">🔴 Breaking</span>
+      <div class="ticker-track" id="tickerTrack" aria-live="polite"></div>
+      <span class="ticker-date" id="currentDate"></span>
+    </div>
+  </div>
+  <div class="topbar container">
+    <div class="topbar-social">
+      <a href="#" aria-label="Facebook" class="social-ico">f</a>
+      <a href="#" aria-label="Twitter / X" class="social-ico">x</a>
+      <a href="#" aria-label="Instagram" class="social-ico">ig</a>
+      <a href="#" aria-label="YouTube" class="social-ico">yt</a>
+    </div>
+    <div class="topbar-actions">
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" aria-pressed="false">
+        <span class="theme-icon sun">☀️</span><span class="theme-icon moon">🌙</span>
+      </button>
+      <a href="index.html#newsletter" class="btn btn-primary btn-sm">Subscribe</a>
+    </div>
+  </div>
+  <div class="main-nav container">
+    <a href="index.html" class="logo" aria-label="RedCrab Entertainment — Home">
+      <span class="logo-mark">RE</span><span class="logo-text">RedCrab<span class="accent">Entertainment</span></span>
+    </a>
+    <button class="hamburger" id="hamburgerBtn" aria-label="Open menu" aria-expanded="false" aria-controls="primaryNav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="primary-nav" id="primaryNav" aria-label="Primary navigation">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="awards.html">Awards</a></li>
+        <li><a href="interviews.html" class="active">Interviews</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="nav-search"><button class="search-trigger" id="searchTrigger" aria-label="Open search" aria-expanded="false">🔍</button></div>
+  </div>
+  <div class="search-panel" id="searchPanel" role="search">
+    <div class="container search-panel-inner">
+      <input type="search" id="searchInput" placeholder="Search movies, celebrities, OTT shows…" aria-label="Search RedCrab Entertainment">
+      <button id="searchClose" aria-label="Close search">✕</button>
+      <div class="search-suggestions" id="searchSuggestions" aria-live="polite"></div>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="page-hero">
+    <h1>Interviews</h1>
+    <p>Exclusive conversations with the cast, crew and creators shaping this year's biggest entertainment stories.</p>
+  </div>
+
+  <div class="interviews-wrap">
+    <div class="section-head">
+      <h2><span class="section-eyebrow">In Conversation</span>Latest Interviews</h2>
+    </div>
+    <div class="grid movie-grid" id="interviewsGrid"></div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-top container">
+    <div class="footer-col footer-brand">
+      <a href="index.html" class="logo footer-logo"><span class="logo-mark">RE</span><span class="logo-text">RedCrab<span class="accent">Entertainment</span></span></a>
+      <p>Your daily dose of movies, OTT, celebrity stories and everything trending in entertainment.</p>
+      <div class="footer-social">
+        <a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Twitter / X">x</a><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="YouTube">yt</a>
+      </div>
+    </div>
+    <div class="footer-col"><h4>Company</h4><ul>
+      <li><a href="#">About Us</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Disclaimer</a></li><li><a href="#">Terms of Use</a></li><li><a href="#">Advertise</a></li><li><a href="#">Careers</a></li>
+    </ul></div>
+    <div class="footer-col"><h4>Categories</h4><ul id="footerCategories"></ul></div>
+    <div class="footer-col"><h4>Quick Links</h4><ul>
+      <li><a href="awards.html">Awards</a></li><li><a href="interviews.html">Interviews</a></li><li><a href="index.html#gallery">Photo Gallery</a></li><li><a href="contact.html">Contact</a></li><li><a href="index.html#newsletter">Newsletter</a></li><li><a href="admin/login.html">Admin Panel</a></li>
+    </ul></div>
+  </div>
+  <div class="footer-bottom container">
+    <p>© <span id="footerYear"></span> RedCrab Entertainment. All rights reserved.</p>
+    <p class="footer-fine">Made with care for entertainment fans everywhere.</p>
+  </div>
+</footer>
+
+<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<script src="assets/js/script.js" defer></script>
+</body>
+</html>

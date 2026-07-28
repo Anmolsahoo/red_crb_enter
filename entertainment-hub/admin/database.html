@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Database — RedCrab Entertainment Admin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+
+<div id="adminShell"></div>
+
+<script src="assets/js/admin-core.js"></script>
+<script>
+ehRequireAuth();
+ehRenderShell('database', 'Database');
+
+const data = ehLoad();
+const content = document.getElementById('adminContent');
+
+content.innerHTML = `
+  <p style="font-size:0.85rem; color:var(--color-text-soft); margin:-6px 0 20px; max-width:640px;">
+    This is a lightweight local database (your browser's <code>localStorage</code>) standing in for
+    a real backend. It stores everything the admin panel manages — slides, social IDs, analytics
+    snapshots, and the activity log — as a single JSON record.
+  </p>
+
+  <div class="admin-card" style="margin-bottom:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+      <h2 class="admin-section-title" style="margin:0;">Table: slides (${data.slides.length} rows)</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="admin-btn admin-btn-ghost admin-btn-sm" id="exportBtn">⬇ Export JSON</button>
+        <button class="admin-btn admin-danger admin-btn-danger admin-btn-sm" id="clearBtn">🗑 Clear All Data</button>
+      </div>
+    </div>
+    <div class="admin-table-wrap" style="margin-top:14px;">
+      <table class="admin-table">
+        <thead><tr><th>Thumb</th><th>Title</th><th>Instagram ID</th><th>Facebook ID</th><th>Created</th></tr></thead>
+        <tbody id="slidesTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-card" style="margin-bottom:20px;">
+    <h2 class="admin-section-title">Table: analytics_snapshots (14 rows)</h2>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Date</th><th>Website Visitors</th></tr></thead>
+        <tbody id="analyticsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <h2 class="admin-section-title">Table: activity_log (${data.activityLog.length} rows)</h2>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Action</th><th>Timestamp</th></tr></thead>
+        <tbody id="logTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+`;
+
+const slidesBody = document.getElementById('slidesTableBody');
+if (data.slides.length === 0) {
+  slidesBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--color-text-soft); padding:24px;">No rows yet.</td></tr>`;
+} else {
+  data.slides.forEach(s => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><img class="admin-thumb" src="${s.image}" alt=""></td>
+      <td>${s.title}</td>
+      <td>${s.instagramPostId}</td>
+      <td>${s.facebookPostId}</td>
+      <td>${new Date(s.createdAt).toLocaleString()}</td>`;
+    slidesBody.appendChild(tr);
+  });
+}
+
+const analyticsBody = document.getElementById('analyticsTableBody');
+data.analytics.visitors.forEach(v => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${v.date}</td><td>${v.count.toLocaleString()}</td>`;
+  analyticsBody.appendChild(tr);
+});
+
+const logBody = document.getElementById('logTableBody');
+data.activityLog.forEach(item => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${item.action}</td><td>${new Date(item.time).toLocaleString()}</td>`;
+  logBody.appendChild(tr);
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(ehLoad(), null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'entertainment-hub-database.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  if (!confirm('This will reset all admin data (slides, analytics, settings) back to demo defaults. Continue?')) return;
+  ehResetDemoData();
+  location.reload();
+});
+</script>
+</body>
+</html>

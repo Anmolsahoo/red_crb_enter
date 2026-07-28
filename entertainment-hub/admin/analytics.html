@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analytics — RedCrab Entertainment Admin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+
+<div id="adminShell"></div>
+
+<script src="assets/js/admin-core.js"></script>
+<script>
+ehRequireAuth();
+ehRenderShell('analytics', 'Analytics');
+
+const data = ehLoad();
+const a = data.analytics;
+const content = document.getElementById('adminContent');
+
+const totalVisitors = a.visitors.reduce((s, v) => s + v.count, 0);
+const avgVisitors = Math.round(totalVisitors / a.visitors.length);
+
+content.innerHTML = `
+  <p style="font-size:0.85rem; color:var(--color-text-soft); margin:-6px 0 20px; max-width:640px;">
+    This dashboard mirrors what you'd see in Google Analytics + each platform's native
+    insights. It currently shows <strong>simulated demo data</strong> stored in your browser —
+    connecting real accounts (Google Analytics 4, Meta Graph API, YouTube Data API) requires
+    a backend server with OAuth, which is outside the scope of this static front-end demo.
+  </p>
+
+  <div class="admin-stat-grid">
+    <div class="admin-card admin-stat-card">
+      <div class="admin-stat-top"><span class="admin-stat-icon" style="background:var(--color-info-bg);">📈</span></div>
+      <div class="admin-stat-value">${ehFormatNumber(totalVisitors)}</div>
+      <div class="admin-stat-label">Site visitors (14 days)</div>
+    </div>
+    <div class="admin-card admin-stat-card">
+      <div class="admin-stat-top"><span class="admin-stat-icon" style="background:var(--color-success-bg);">📅</span></div>
+      <div class="admin-stat-value">${ehFormatNumber(avgVisitors)}</div>
+      <div class="admin-stat-label">Avg. daily visitors</div>
+    </div>
+    <div class="admin-card admin-stat-card">
+      <div class="admin-stat-top"><span class="admin-stat-icon" style="background:#fef3c7;">📤</span></div>
+      <div class="admin-stat-value">${a.dailyUploads}</div>
+      <div class="admin-stat-label">Content pieces uploaded today</div>
+    </div>
+    <div class="admin-card admin-stat-card">
+      <div class="admin-stat-top"><span class="admin-stat-icon" style="background:#fee2e2;">💬</span></div>
+      <div class="admin-stat-value">${ehFormatNumber(a.youtubeComments)}</div>
+      <div class="admin-stat-label">YouTube comments (all-time)</div>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <h2 class="admin-section-title">Google Analytics — website visitors, last 14 days</h2>
+    <div class="admin-chart-wrap"><div class="admin-bar-chart" id="gaChart"></div></div>
+  </div>
+
+  <div class="admin-panel-row" style="margin-top:20px;">
+    <div class="admin-card">
+      <h2 class="admin-section-title">Social platform followers / subscribers</h2>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Platform</th><th>Account</th><th>Followers / Subscribers</th><th>Change (7d)</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><span class="admin-badge ig">📸 Instagram</span></td>
+              <td>@${data.social.instagramId}</td>
+              <td><strong>${ehFormatNumber(a.instagramFollowers)}</strong></td>
+              <td class="admin-stat-delta up">▲ 2.4%</td>
+            </tr>
+            <tr>
+              <td><span class="admin-badge fb">👍 Facebook</span></td>
+              <td>${data.social.facebookId}</td>
+              <td><strong>${ehFormatNumber(a.facebookFollowers)}</strong></td>
+              <td class="admin-stat-delta up">▲ 1.1%</td>
+            </tr>
+            <tr>
+              <td><span class="admin-badge yt">▶️ YouTube</span></td>
+              <td>${data.social.youtubeChannelId}</td>
+              <td><strong>${ehFormatNumber(a.youtubeSubscribers)}</strong></td>
+              <td class="admin-stat-delta up">▲ 3.8%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <h2 class="admin-section-title">Update today's counts</h2>
+      <p style="font-size:0.82rem; color:var(--color-text-soft); margin-top:-6px;">Manually adjust demo numbers — simulates a sync from each platform.</p>
+      <form id="analyticsForm">
+        <div class="admin-field">
+          <label for="fInsta">Instagram followers</label>
+          <input type="number" id="fInsta" value="${a.instagramFollowers}">
+        </div>
+        <div class="admin-field">
+          <label for="fFb">Facebook followers</label>
+          <input type="number" id="fFb" value="${a.facebookFollowers}">
+        </div>
+        <div class="admin-field">
+          <label for="fYt">YouTube subscribers</label>
+          <input type="number" id="fYt" value="${a.youtubeSubscribers}">
+        </div>
+        <div class="admin-field">
+          <label for="fComments">YouTube comments</label>
+          <input type="number" id="fComments" value="${a.youtubeComments}">
+        </div>
+        <div class="admin-field">
+          <label for="fUploads">Daily uploads</label>
+          <input type="number" id="fUploads" value="${a.dailyUploads}">
+        </div>
+        <button type="submit" class="admin-btn admin-btn-primary">Save Update</button>
+      </form>
+    </div>
+  </div>
+`;
+
+const max = Math.max(...a.visitors.map(v => v.count));
+const chart = document.getElementById('gaChart');
+a.visitors.forEach(v => {
+  const bar = document.createElement('div');
+  bar.className = 'admin-bar';
+  const h = Math.round((v.count / max) * 160);
+  const label = new Date(v.date).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  bar.innerHTML = `<div class="admin-bar-fill" style="height:${h}px;" title="${v.count} visitors on ${label}"></div><span class="admin-bar-label">${label}</span>`;
+  chart.appendChild(bar);
+});
+
+document.getElementById('analyticsForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  const d = ehLoad();
+  d.analytics.instagramFollowers = parseInt(document.getElementById('fInsta').value) || 0;
+  d.analytics.facebookFollowers = parseInt(document.getElementById('fFb').value) || 0;
+  d.analytics.youtubeSubscribers = parseInt(document.getElementById('fYt').value) || 0;
+  d.analytics.youtubeComments = parseInt(document.getElementById('fComments').value) || 0;
+  d.analytics.dailyUploads = parseInt(document.getElementById('fUploads').value) || 0;
+  ehSave(d);
+  ehLog('Updated analytics counts manually');
+  location.reload();
+});
+</script>
+</body>
+</html>
